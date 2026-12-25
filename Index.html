@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Noël - Meyu & Léo</title>
+  <style>
+    :root {
+      --accent: #ff8c3b;
+      --accent-2: #8b5cf6;
+      --bg: #0f0d14;
+    }
+    * { box-sizing: border-box; touch-action: manipulation; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: #fff;
+      overflow: hidden;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    #lock {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      background: var(--bg);
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 360px;
+      background: #191524;
+      border: 1px solid #2e2642;
+      border-radius: 16px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #3c3356;
+      background: #100d18;
+      color: #fff;
+      margin: 16px 0;
+      font-size: 16px;
+      text-align: center;
+    }
+    input:focus { outline: 1px solid var(--accent-2); }
+    button {
+      width: 100%;
+      padding: 13px;
+      border: 0;
+      border-radius: 10px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .err { color: #ff6b8b; min-height: 20px; font-size: 14px; margin-top: 10px; }
+    #reader {
+      flex: 1;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    #stage {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    #stage img {
+      max-width: 95vw;
+      max-height: calc(100dvh - 36px);
+      object-fit: contain;
+      border-radius: 6px;
+      transition: opacity 0.15s ease;
+    }
+    .tap-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 45%;
+      z-index: 10;
+      cursor: pointer;
+    }
+    .tap-left { left: 0; }
+    .tap-right { right: 0; }
+    .footer {
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-size: 13px;
+      color: #9c94b0;
+      background: rgba(15,13,20,0.8);
+      border-top: 1px solid #262036;
+      z-index: 20;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="lock">
+    <form class="card" id="form">
+      <h1 style="margin:0 0 8px;font-size:22px;">Accès privé</h1>
+      <p style="margin:0;color:#9c94b0;font-size:14px;">Mot de passe requis</p>
+      <input id="pw" type="password" autocomplete="current-password" placeholder="Le mot de passe" required />
+      <button type="submit">Déverrouiller</button>
+      <div class="err" id="err"></div>
+    </form>
+  </div>
+
+  <div id="reader" style="display: none;">
+    <div id="stage">
+      <div class="tap-zone tap-left" id="prevZone" title="Page précédente"></div>
+      <div class="tap-zone tap-right" id="nextZone" title="Page suivante"></div>
+      <img id="pageImg" src="" alt="Page">
+    </div>
+    <div class="footer">
+      <span id="counter">1 / 9</span>
+    </div>
+  </div>
+
+  <script>
+    const TOTAL_PAGES = 9;
+    let current = 0;
+
+    document.getElementById("form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = document.getElementById("pw").value.trim().toLowerCase();
+      if (val === "yes mommy") {
+        document.getElementById("lock").style.display = "none";
+        document.getElementById("reader").style.display = "flex";
+        showPage(0);
+      } else {
+        document.getElementById("err").textContent = "Mot de passe incorrect.";
+      }
+    });
+
+    function showPage(index) {
+      if (index < 0 || index >= TOTAL_PAGES) return;
+      current = index;
+      const img = document.getElementById("pageImg");
+      img.style.opacity = 0;
+      setTimeout(() => {
+        img.src = `Page ${current + 1}.PNG`;
+        img.style.opacity = 1;
+      }, 50);
+      document.getElementById("counter").textContent = `${current + 1} / ${TOTAL_PAGES}`;
+    }
+
+    document.getElementById("prevZone").addEventListener("click", () => {
+      if (current > 0) showPage(current - 1);
+    });
+
+    document.getElementById("nextZone").addEventListener("click", () => {
+      if (current < TOTAL_PAGES - 1) showPage(current + 1);
+    });
+  </script>
+</body>
+</html>
